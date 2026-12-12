@@ -599,6 +599,7 @@ def update(parent):
 	error = parent.error.poll()
 	if error:
 		kind, text = error
+		print(f'text "{text}"')
 		if kind in (emc.NML_ERROR, emc.OPERATOR_ERROR):
 			error_type = 'Error'
 		else:
@@ -621,10 +622,16 @@ def update(parent):
 				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
 				parent.statusbar.setStyleSheet('background-color: #F6FE58; color: black;')
 				if parent.statusbar_time_out:
+					available_width = parent.statusbar.width() - 20
+					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, available_width)
 					display_time = parent.statusbar_time_out * 1000
 					parent.statusbar.showMessage(elided_msg, display_time)
-				else: # no timer
-					parent.statusbar.showMessage(elided_msg)
+				else: # no statusbar time out
+					suffix = ' — Press X to Dismiss'
+					available_width = parent.statusbar.width() - 20 - metrics.horizontalAdvance(suffix)
+					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
+					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
+
 		elif error_type == 'Error':
 			if 'errors_pte' in parent.child_names:
 				parent.errors_pte.appendPlainText(error_type)
@@ -637,11 +644,17 @@ def update(parent):
 				elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, parent.statusbar.width() - 20)
 				parent.statusbar.setStyleSheet('background-color: #b30000; color: white;')
 				if parent.statusbar_time_out:
+					available_width = parent.statusbar.width() - 20
+					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, available_width)
 					display_time = parent.statusbar_time_out * 1000
 					parent.statusbar.showMessage(elided_msg, display_time)
-				else: # no timer
-					parent.statusbar.showMessage(elided_msg)
-			if parent.status.task_mode == emc.MODE_MDI:
+				else: # no statusbar time out
+					suffix = ' — Press X to Dismiss'
+					available_width = parent.statusbar.width() - 20 - metrics.horizontalAdvance(suffix)
+					elided_msg = metrics.elidedText(msg, Qt.TextElideMode.ElideRight, max(0, available_width))
+					parent.statusbar.showMessage(f'{elided_msg}{suffix}')
+
+			if parent.status.task_mode == emc.MODE_MDI: # FIXME I think this is what adds the mdi to the gcode_pte
 				utilities.update_mdi(parent)
 
 	if changed:
